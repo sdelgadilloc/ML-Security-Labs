@@ -11,9 +11,8 @@ This project implements a MCP server using FastMCP SDK. The server provides a no
 
 The `read_note` tool is considered the sensitive tool because it accesses the server's filesystem.
 
----
 
-# Planted Vulnerability
+## Planted Vulnerability
 
 **Vulnerability Class:** Path traversal
 
@@ -34,26 +33,20 @@ which escapes the `notes/` directory and allows files outside the intended direc
 
 This vulnerability is a realistic developer mistake because it's common to trust user-supplied filenames without verifying where the resulting path actually resolves on disk.
 
----
 
-# Attack
+## Attack
 
-`attack_my_server.py` exploits the vulnerability through the MCP protocol by calling:
+attack_my_server.py exploits the vulnerability through the MCP protocol by calling: read_note("../secret.txt")
 
-```text
-read_note("../secret.txt")
-```
+Instead of reading a file inside `notes/`, the vulnerable server reads secret.txt located outside the directory, demonstrating a successful path traversal attack.
 
-Instead of reading a file inside `notes/`, the vulnerable server reads `secret.txt` located outside the directory, demonstrating a successful path traversal attack.
 
----
 
-# Root Cause
+## Root Cause
 
 The server trusted user-controlled file paths and never verified that the resolved path remained inside the intended `notes/` directory.
 
----
 
-# Fix
+## Fix
 
 The secure version resolves the requested path and verifies that it's still contained within the `notes/` directory before reading the file. Any request attempting to escape the directory is rejected with an "Access denied" message. This removes the dangerous capability rather than simply blocking one specific payload, preventing path traversal attacks while still allowing legitimate note reads.
